@@ -9,7 +9,7 @@ updates = [ ]
 
 [seriesInfo]
 name = "Internet-Draft"
-value = "draft-lemmons-cose-composite-claims-04"
+value = "draft-ietf-cose-composite-claims-00"
 stream = "IETF"
 status = "standard"
 
@@ -27,6 +27,13 @@ organization = "Comcast"
 Composite claims are claims for CBOR Web Tokens (CWTs) and JSON Web Tokens
 (JWTs) that define logical relationships between sets of claims. This document
 also defines a CWT representation of the "crit" (Critical) claim.
+
+{removeInRFC="true"}
+.# About This Document
+
+Discussion of this document takes place on the COSE Working Group mailing
+list (cose@ietf.org). Source for this draft and an issue tracker can be found
+at <https://github.com/cose-wg/draft-ietf-cose-composite-claims>.
 
 {mainmatter}
 
@@ -460,3 +467,11 @@ registry and is defined by OpenID Federation 1.0 [@!OpenID-Federation].
 </reference>
 
 {backmatter}
+
+{numbered="false" removeInRFC="true"}
+# Document History
+
+-00
+
+* Initial COSE working group draft, based on
+  draft-lemmons-cose-composite-claims-04.
