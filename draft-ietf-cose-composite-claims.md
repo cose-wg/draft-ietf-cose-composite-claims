@@ -9,7 +9,7 @@ updates = [ ]
 
 [seriesInfo]
 name = "Internet-Draft"
-value = "draft-ietf-cose-composite-claims-00"
+value = "draft-ietf-cose-composite-claims-latest"
 stream = "IETF"
 status = "standard"
 
@@ -27,13 +27,6 @@ organization = "Comcast"
 Composite claims are claims for CBOR Web Tokens (CWTs) and JSON Web Tokens
 (JWTs) that define logical relationships between sets of claims. This document
 also defines a CWT representation of the "crit" (Critical) claim.
-
-{removeInRFC="true"}
-.# About This Document
-
-Discussion of this document takes place on the COSE Working Group mailing
-list (cose@ietf.org). Source for this draft and an issue tracker can be found
-at <https://github.com/cose-wg/draft-ietf-cose-composite-claims>.
 
 {mainmatter}
 
@@ -386,50 +379,50 @@ respective assigned values.
 This specification requests that IANA register the following claim keys in the
 "CBOR Web Token (CWT) Claims" registry established by [@!RFC8392]:
 
-Claim Name: or  
-Claim Description: Logical OR  
-JWT Claim Name: or  
-Claim Key: TBD_OR  
-Claim Value Type(s): array  
+Claim Name: or\
+Claim Description: Logical OR\
+JWT Claim Name: or\
+Claim Key: TBD_OR\
+Claim Value Type(s): array\
 Change Controller: IESG
 
-Claim Name: nor  
-Claim Description: Logical NOR  
-JWT Claim Name: nor  
-Claim Key: TBD_NOR  
-Claim Value Type(s): array  
+Claim Name: nor\
+Claim Description: Logical NOR\
+JWT Claim Name: nor\
+Claim Key: TBD_NOR\
+Claim Value Type(s): array\
 Change Controller: IESG
 
-Claim Name: and  
-Claim Description: Logical AND  
-JWT Claim Name: and  
-Claim Key: TBD_AND  
-Claim Value Type(s): array  
+Claim Name: and\
+Claim Description: Logical AND\
+JWT Claim Name: and\
+Claim Key: TBD_AND\
+Claim Value Type(s): array\
 Change Controller: IESG
 
-Claim Name: crit  
-Claim Description: Critical Claims  
-JWT Claim Name: crit  
-Claim Key: TBD_CRIT  
-Claim Value Type(s): array  
+Claim Name: crit\
+Claim Description: Critical Claims\
+JWT Claim Name: crit\
+Claim Key: TBD_CRIT\
+Claim Value Type(s): array\
 Change Controller: IESG
 
 This specification requests that IANA register the following claim names in the
 "JSON Web Token Claims" registry established by [@!RFC7519]:
 
-Claim Name: or  
-Claim Description: Logical OR  
-Change Controller: IESG  
+Claim Name: or\
+Claim Description: Logical OR\
+Change Controller: IESG\
 Specification Document(s): This document
 
-Claim Name: nor  
-Claim Description: Logical NOR  
-Change Controller: IESG  
+Claim Name: nor\
+Claim Description: Logical NOR\
+Change Controller: IESG\
 Specification Document(s): This document
 
-Claim Name: and  
-Claim Description: Logical AND  
-Change Controller: IESG  
+Claim Name: and\
+Claim Description: Logical AND\
+Change Controller: IESG\
 Specification Document(s): This document
 
 The JWT Claim Name "crit" is already registered in the "JSON Web Token Claims"
