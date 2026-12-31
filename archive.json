@@ -1,0 +1,239 @@
+{
+  "magic": "E!vIA5L86J2I",
+  "timestamp": "2026-12-31T05:23:54.685294+00:00",
+  "repo": "cose-wg/draft-ietf-cose-composite-claims",
+  "labels": [
+    {
+      "name": "bug",
+      "description": "Something isn't working",
+      "color": "d73a4a"
+    },
+    {
+      "name": "documentation",
+      "description": "Improvements or additions to documentation",
+      "color": "0075ca"
+    },
+    {
+      "name": "duplicate",
+      "description": "This issue or pull request already exists",
+      "color": "cfd3d7"
+    },
+    {
+      "name": "enhancement",
+      "description": "New feature or request",
+      "color": "a2eeef"
+    },
+    {
+      "name": "good first issue",
+      "description": "Good for newcomers",
+      "color": "7057ff"
+    },
+    {
+      "name": "help wanted",
+      "description": "Extra attention is needed",
+      "color": "008672"
+    },
+    {
+      "name": "invalid",
+      "description": "This doesn't seem right",
+      "color": "e4e669"
+    },
+    {
+      "name": "question",
+      "description": "Further information is requested",
+      "color": "d876e3"
+    },
+    {
+      "name": "wontfix",
+      "description": "This will not be worked on",
+      "color": "ffffff"
+    }
+  ],
+  "issues": [
+    {
+      "number": 1,
+      "id": "I_kwDOITIO3s6bMESk",
+      "title": "Improve complex example",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/1",
+      "state": "OPEN",
+      "author": "alficles",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "The complex example uses the aud claim twice. It would be better to find an example that _required_ multiple options.",
+      "createdAt": "2024-10-21T20:48:57Z",
+      "updatedAt": "2026-12-02T20:31:56Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "zshenker",
+          "authorAssociation": "NONE",
+          "body": "A related point for the examples: the [geohash/`nor` example](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L268-L279) uses a 5-character geohash (`9q8yy`) in the primary set and 6-character ones in the `nor`.\n\nCTA-5007-B \u00a74.6.16 requires a recipient to reject a claim set containing an unencrypted geohash longer than four characters. So a CTA recipient would reject the primary set, and therefore the whole token, unless the token is encrypted. The catgeocoord example says the token is \"carried in an encrypted CWT\". The geohash example should either say the same or use geohashes of four characters or fewer.\n\nThe [`crit` example](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L352) has the same issue (`geohash: \"9q8yy\"`).\n",
+          "createdAt": "2026-12-02T20:31:56Z",
+          "updatedAt": "2026-12-02T20:31:56Z"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "id": "I_kwDOITIO3s8AAAABkpBm4w",
+      "title": "Clarify which nested claim failures still reject the token",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/2",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "-04 [\u00a73](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L86-L91) says that within a nested claim set, *\"a claim validation failure that would require rejection of a token instead makes that claim set unacceptable \u2026 Requirements for validating the enclosing token's encoding and cryptographic protection still apply.\"* It isn't clear which side of that line the following fall on.\n\n### 1. Claims allowed only in the primary claim set\n\n- CTA-5007-B \u00a74.6.8 (catv): *\"This claim may only be conveyed in a base claim, never in a claim that contains other claims.\"* No consequence is given.\n- draft-ietf-moq-c4m (moqt-reval): *\"If used within a composition claims, the token is not well-formed.\"* ([L509](https://github.com/moq-wg/CAT-4-MOQT/blob/55d8a2e8e6e111fd04def759eabc01c0b47c0767/draft-ietf-moq-c4m.md#L509))\n\nThat gives two profiles with two different outcomes. The draft could define the concept once, for example:\n\n> A profile MAY designate claims that are meaningful only in the primary claim set. A token containing such a claim in a nested claim set is malformed and MUST be rejected.\n\nThis needs to be token-level, not set-level, for the reason in #11: inside a `nor`, a set-level failure becomes acceptance.\n\n### 2. Profile rules that make the token invalid, not just a claim set\n\n- CTA-5007-B \u00a74.3.1.2 defines \"valid\" as including *\"the syntactic requirements of any present claims are met\"*.\n- CTA-5007-B \u00a74.3.1.5 says *\"If a claim causes the token to be invalid, the token is unacceptable.\"*\n- Several CTA-5007-B claims say the recipient \"MUST consider the token to be invalid\": catm or catalpn over the processing limit, and an unencrypted over-specific catnip or catgeocoord. An out-of-range catpor says \"the token MUST be rejected\".\n\nDoes -04 override these when the claim is nested? The difference is observable: CTA-5007-B's catif is *not* processed for invalid tokens (\u00a74.9.1), so it decides whether catif runs. A sentence saying whether profiles may keep token-level invalidity for nested claims would settle it.\n\n### 3. `iss` and the verification key\n\nRFC 8392 and CTA-5007-B associate \"iss\" with the key that protects the token. Take a nested set containing `iss: \"https://other.example\"`, which is not associated with the signing key. Is that a claim failure (the set is unacceptable) or a failure of \"cryptographic protection\" (the token is rejected)? draft-ietf-moq-c4m's composite test vectors depend on the answer: three of the four put an `iss` in a nested set that differs from the outer one.\n\nMore generally, informative guidance on claims whose meaning is token-scoped would help: `iss`, `cti`, `cnf`, and replay claims such as CTA-5007-B catreplay.\n",
+      "createdAt": "2026-12-02T20:30:32Z",
+      "updatedAt": "2026-12-02T20:31:30Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 3,
+      "id": "I_kwDOITIO3s8AAAABkpBpkw",
+      "title": "Composite claims fail open on recipients that don't implement them",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/3",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "RFC 8392 (via RFC 7519 \u00a74), and profiles such as CTA-5007-B \u00a74.5, require recipients to ignore claims they don't understand. Removing a composite claim from a claim set can never make that set less acceptable. So every composite claim (or, nor, and) is **fail-open** on a recipient that doesn't implement this draft:\n\n- the `nor` example's exclusions are silently dropped;\n- draft-ietf-moq-c4m's per-action `exp` inside `or` silently stops restricting anything.\n\nSuggestions:\n\n- Add a Security Considerations paragraph stating this.\n- Recommend that issuers who rely on a composite claim list its key in a `crit` claim in the **primary** claim set. Recommend also that profiles adopting composite claims require `crit` itself to be understood, as the draft already notes via OpenID Federation \u00a713.4 ([L324-L326](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L324-L326)).\n- `crit` can't help while the composites have no keys, and draft-ietf-moq-c4m's vectors currently encode all of them as `0`. You've already asked for support for early allocation (RFC 7120) on the COSE list ([CAT-4-MOQT PR #47 review](https://github.com/moq-wg/CAT-4-MOQT/pull/47#discussion_r3962752493)). Until that happens, naming interop placeholder keys in the Private Use range (for example in an implementation-status appendix) would let independent implementations and test vectors agree before final assignment.\n",
+      "createdAt": "2026-12-02T20:30:34Z",
+      "updatedAt": "2026-12-02T20:31:14Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 4,
+      "id": "I_kwDOITIO3s8AAAABkpBrjg",
+      "title": "Require rejection of duplicate claim keys in nested claim sets",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/4",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "The [`and` rationale](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L182-L185) relies on maps having unique keys. Composites make repeated claims (for example, several `exp` values) the normal case, and generic decoders differ:\n\n- RFC 8949 \u00a75.6 makes maps with duplicate keys invalid, but many decoders accept them, some keeping the first value and some the last.\n- RFC 7519 \u00a74 lets JWT parsers *either* reject duplicates or keep the last value.\n\nTake `{ / or / TBD_OR: [ { / exp / 4: <far>, / exp / 4: <near> } ] }`. The signature covers both values, yet two recipients evaluate different ones. Suggested text for Security Considerations:\n\n> Recipients MUST reject a token in which any claim set, including nested claim sets, contains duplicate claim keys.\n",
+      "createdAt": "2026-12-02T20:30:36Z",
+      "updatedAt": "2026-12-02T20:31:16Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 5,
+      "id": "I_kwDOITIO3s8AAAABkpBt6w",
+      "title": "Evaluation order, short-circuiting and claims with side effects",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/5",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "-04 defines purely boolean semantics but says nothing about evaluation order or short-circuiting. draft-ietf-moq-c4m says *\"The evaluation stops after the first acceptable result is discovered\"* ([L426-L427](https://github.com/moq-wg/CAT-4-MOQT/blob/55d8a2e8e6e111fd04def759eabc01c0b47c0767/draft-ietf-moq-c4m.md#L426-L427)). That is fine for pure predicates, but it becomes observable for claims that carry state or randomness:\n\n- **Replay** (CTA-5007-B catreplay, cti tracking): should a nested replay claim be recorded when its set is evaluated but isn't on the path that made the token acceptable?\n- **Probability of rejection** (CTA-5007-B catpor): inside `nor`, a random rejection *increases* the chance of acceptance, and the block-list write happens for a set that didn't decide the outcome.\n- **Renewal and failure handling** (CTA-5007-B catr \u00a74.9.2.6, catif \u00a74.9.1): these already allow an arbitrary choice, so short-circuiting is fine for them.\n\nSuggestions:\n\n- State that acceptability doesn't depend on evaluation order, and that recipients MAY stop evaluating once the result is determined.\n- Recommend applying side effects only for claims in claim sets that contributed to acceptance, and only once the token is accepted.\n- Note that claims which aren't pure predicates may have no meaningful negation, so profiles should say whether such claims are allowed inside `nor`.\n",
+      "createdAt": "2026-12-02T20:30:38Z",
+      "updatedAt": "2026-12-02T20:31:18Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 6,
+      "id": "I_kwDOITIO3s8AAAABkpBvtQ",
+      "title": "Profile-required claims and presence requirements across claim sets",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/6",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "-04 defines acceptability only. Profiles also have presence requirements, for example:\n\n- the RFC 7519 \u00a74 \"claims specified for use\";\n- recipient policies such as \"exp is required\";\n- draft-ietf-moq-c4m's *\"all actions are explicitly blocked unless explicitly enabled\"* ([L160](https://github.com/moq-wg/CAT-4-MOQT/blob/55d8a2e8e6e111fd04def759eabc01c0b47c0767/draft-ietf-moq-c4m.md#L160)).\n\nThe draft doesn't say how these combine with composite claims. Two examples:\n\n- CTA-5007-B Annex A.11, and draft-ietf-moq-c4m's \"multiple actions with related claims\" example, put `exp` *only* inside `or` branches. Does such a token satisfy \"exp is required\"?\n- `{ or: [ { moqt: A, exp: t1 }, { exp: t2 } ] }`: branch 2 is acceptable but grants nothing. Is a non-A action authorized?\n\nOne consistent reading: a presence requirement is met if some claim set path that makes the token acceptable *for this request* contains the claim, and claim sets inside `nor` never satisfy a requirement. Even an informative note saying that profiles must define this would prevent implementations from diverging.\n",
+      "createdAt": "2026-12-02T20:30:39Z",
+      "updatedAt": "2026-12-02T20:31:20Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 7,
+      "id": "I_kwDOITIO3s8AAAABkpBxow",
+      "title": "crit: recipient behaviour for issuer-side violations",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/7",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "The [`crit` section](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L317-L329) gives issuer requirements: the array is non-empty, its elements are present and unique, and it lists no profile-required claims. For recipients, it only covers listed claims that are \"absent from that set, not understood, or cannot be processed\". Suggestions:\n\n- Say what a recipient does with an empty `crit`, or one that contains duplicates. Probably the containing set is unacceptable, subject to #11 when it is inside a `nor`.\n- Say whether listing a profile-required claim is an error or merely redundant. Treating it as redundant seems kinder.\n- Explicitly allow, or even recommend, listing composite claim keys in `crit` (see #3).\n- Say that `crit` listing `crit` itself is meaningless.\n",
+      "createdAt": "2026-12-02T20:30:41Z",
+      "updatedAt": "2026-12-02T20:31:31Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 8,
+      "id": "I_kwDOITIO3s8AAAABkpBz6w",
+      "title": "Empty claim sets inside logical claims",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/8",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "The CDDL (`[ + Claims-Set ]`) allows `{}` as an element of `or`, `nor` and `and`. `{}` is trivially acceptable, so:\n\n- an `or` containing `{}` is always satisfied;\n- a `nor` containing `{}` always makes its containing set unacceptable.\n\nBoth are almost certainly issuer bugs. Suggest \"Issuers MUST NOT (or SHOULD NOT) include an empty claim set in a logical claim\", or at least a note.\n",
+      "createdAt": "2026-12-02T20:30:43Z",
+      "updatedAt": "2026-12-02T20:31:23Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 9,
+      "id": "I_kwDOITIO3s8AAAABkpB1tQ",
+      "title": "Encoded test vectors with expected outcomes",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/9",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "All the -04 examples are diagnostic notation only. Implementations would benefit from encoded vectors that use placeholder keys and give the expected accept/reject result under stated recipient conditions (current time, supported claims). Useful cases:\n\n- nested `or`/`and`/`nor`;\n- `crit` understood and not understood;\n- `crit` inside `nor` (#11);\n- exceeding the depth limit;\n- a malformed claim in a nested set.\n\ndraft-ietf-moq-c4m Appendix A has composite vectors, but none gives an expected outcome, and they encode every composite as key `0`.\n",
+      "createdAt": "2026-12-02T20:30:44Z",
+      "updatedAt": "2026-12-02T20:31:33Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 10,
+      "id": "I_kwDOITIO3s8AAAABkpB3Zw",
+      "title": "Editorial: unparseable sentence in \u00a73, and a change log",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/10",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Two small editorial items:\n\n- [\u00a73, paragraph beginning \"Some applications use tokens to convey information\u2026\"](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L93-L98): the last sentence (*\"the token simply describes all situations in which the token would accurately describe that situation\"*) doesn't parse.\n- Consider adding a change-log appendix. CTA-5007-B \u00a73.1 cites the earlier draft name (`draft-lemmons-composite-claims`) and an `\"env\"` claim that no longer exists. A short history would help readers of documents that cite earlier versions.\n",
+      "createdAt": "2026-12-02T20:30:46Z",
+      "updatedAt": "2026-12-02T20:31:26Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 11,
+      "id": "I_kwDOITIO3s8AAAABkpCpCQ",
+      "title": "nor turns evaluation failures into acceptance",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-composite-claims/issues/11",
+      "state": "OPEN",
+      "author": "zshenker",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "While implementing -04 in a CAT library, we noticed that `nor` can turn a recipient's failure to *evaluate* a claim into acceptance of the token.\n\nUnder -04 ([\u00a73](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L86-L91)), a nested claim set is unacceptable whenever any claim in it fails, for any reason. [`nor`](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L150-L174) then negates that result. So inside a `nor`, \"the recipient could not evaluate this claim\" has the same effect as \"this claim is false\", and the exclusion silently stops applying.\n\nConcrete cases:\n\n1. **`crit` inside `nor`.**\n\n   ```\n   { / nor / TBD_NOR: [ { / geohash / 282: \"9q8y\", / crit / TBD_CRIT: [ 282 ] } ] }\n   ```\n\n   A recipient that doesn't support geohash finds 282 \"not understood\", so the branch is unacceptable and the `nor` is satisfied: the exclusion is dropped. Without `crit`, the same recipient ignores geohash as an unknown claim, so the branch is acceptable and the token is rejected. Marking the claim critical turns a fail-closed exclusion into a fail-open one, which is the opposite of what an issuer would expect.\n2. **Unsupported value forms that a profile says to reject.** For example, a CTA-5007-B catu match type the recipient doesn't support (\"MUST reject a claim that contains match types that it does not support\"), or a catgeocoord CRS it doesn't support.\n3. **Resource limits.** CTA-5007-B \u00a74.10 requires limits on regular-expression evaluation. Hitting one inside a `nor` branch makes the exclusion vanish.\n4. **Malformed values.** Under the new -04 rule, a type or structure violation in a nested set makes only that set unacceptable. Inside `nor`, that means the token is accepted.\n5. **Depth limit.** -04 lets a recipient reject *tokens* that exceed its nesting limit ([L100-L104](https://github.com/alficles/composite-claims/blob/981b02218088b3702ec1d6daca681a018370b0a0/composite-claims.md#L100-L104)). If a recipient instead treats an over-deep set as unacceptable, recipients with different limits disagree in the permissive direction.\n\n**Suggestion:** distinguish \"the claim is false\" from \"the recipient could not determine whether the claim is acceptable\", as a third, indeterminate outcome (as XACML does). Possible text:\n\n> If a recipient cannot determine whether a claim in a claim set nested in a \"nor\" claim is acceptable \u2014 because it is listed in \"crit\" and not understood, cannot be processed, exceeds a resource or nesting limit, or violates the claim's type, structure, or value constraints \u2014 the claim set containing the \"nor\" claim is unacceptable.\n\nAt minimum, Security Considerations should call this out. It would also help to say that exceeding the nesting-depth limit rejects the **token**, rather than making a claim set unacceptable.\n",
+      "createdAt": "2026-12-02T20:31:28Z",
+      "updatedAt": "2026-12-02T20:31:28Z",
+      "closedAt": null,
+      "comments": []
+    }
+  ],
+  "pulls": []
+}
